@@ -1,0 +1,32 @@
+name: Native bundled QPDF tests
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-2025
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.24.x'
+          cache: 'false'
+      - shell: pwsh
+        run: ./test-windows.ps1
+  macos:
+    runs-on: macos-15-intel
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.24.x'
+          cache: 'false'
+      - shell: bash
+        run: |
+          test "$(uname -m)" = x86_64
+          go build -o "$RUNNER_TEMP/smoke" ./cmd/smoke
+          export PATH="$RUNNER_TEMP:$PATH"
+          sh test.sh
